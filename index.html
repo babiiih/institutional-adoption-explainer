@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Why institutional adoption starts with the why: a Raiku explainer on on-chain data provenance, risk modeling, and capital protection." />
+  <title>The Why Behind On-Chain Capital — Raiku Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0d0b;
+      --ink-2: #111612;
+      --ink-3: #1a211b;
+      --lime: #c5ff16;
+      --lime-soft: #e9ff9f;
+      --paper: #f5f7ef;
+      --muted: #aab3a6;
+      --line: rgba(245, 247, 239, .14);
+      --line-dark: rgba(10, 13, 11, .14);
+      --max: 1240px;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+
+    .shell { width: min(calc(100% - 48px), var(--max)); margin: 0 auto; }
+    .mono { font-family: "DM Mono", ui-monospace, monospace; }
+    .eyebrow {
+      color: var(--lime);
+      font: 500 11px/1.2 "DM Mono", monospace;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--muted); }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(10, 13, 11, .82);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+    .nav-inner {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #000;
+    }
+    .brand-word { font-size: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .nav-links a:hover { color: var(--paper); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .nav-cta:hover { transform: translateY(-2px); background: #d6ff58; }
+
+    .hero { padding: 86px 0 96px; position: relative; }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -160px;
+      right: -180px;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(197,255,22,.12), transparent 67%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(320px, .97fr);
+      align-items: center;
+      gap: clamp(42px, 8vw, 112px);
+    }
+    .hero h1 {
+      max-width: 780px;
+      margin: 22px 0 24px;
+      font-size: clamp(3.8rem, 8vw, 8rem);
+      line-height: .91;
+      letter-spacing: -.085em;
+      font-weight: 600;
+    }
+    .hero h1 em { color: var(--lime); font-style: normal; }
+    .hero-deck {
+      max-width: 580px;
+      margin: 0;
+      color: #d0d7cb;
+      font-size: clamp(1.05rem, 1.3vw, 1.32rem);
+      line-height: 1.55;
+    }
+    .hero-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 32px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid var(--lime);
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #d6ff58; }
+    .button-ghost { background: transparent; color: var(--paper); border-color: var(--line); }
+    .button-ghost:hover { background: rgba(245,247,239,.08); border-color: var(--paper); }
+    .hero-note { margin-top: 26px; color: var(--muted); font: 400 11px/1.5 "DM Mono", monospace; }
+
+    .hero-art {
+      position: relative;
+      min-height: 510px;
+      display: grid;
+      place-items: center;
+    }
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      width: min(100%, 510px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--lime);
+      opacity: .95;
+      transform: translate(24px, 28px);
+    }
+    .dragon-frame {
+      position: relative;
+      width: min(100%, 480px);
+      overflow: hidden;
+      border-radius: 42% 42% 22px 22px;
+      background: #fff;
+      box-shadow: 22px 22px 0 rgba(197,255,22,.26);
+      transform: rotate(2deg);
+    }
+    .dragon-frame img { width: 100%; aspect-ratio: 1 / 1.02; object-fit: cover; }
+    .dragon-label {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--lime);
+      font: 500 10px/1.2 "DM Mono", monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .section { padding: 112px 0; border-top: 1px solid var(--line); }
+    .section-heading { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; align-items: start; margin-bottom: 52px; }
+    .section h2 {
+      margin: 0;
+      max-width: 690px;
+      font-size: clamp(2.4rem, 5vw, 5.2rem);
+      line-height: .98;
+      letter-spacing: -.07em;
+      font-weight: 600;
+    }
+    .section-intro { max-width: 570px; margin: 0; color: #c5cdc1; font-size: 1.08rem; line-height: 1.65; }
+
+    .quote-panel {
+      padding: clamp(30px, 5vw, 64px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(197,255,22,.1), rgba(255,255,255,.02));
+      position: relative;
+      overflow: hidden;
+    }
+    .quote-panel::after {
+      content: "WHY?";
+      position: absolute;
+      right: -12px;
+      bottom: -48px;
+      color: rgba(197,255,22,.08);
+      font-size: clamp(8rem, 21vw, 18rem);
+      font-weight: 700;
+      letter-spacing: -.12em;
+      line-height: 1;
+      pointer-events: none;
+    }
+    blockquote { max-width: 900px; margin: 0; position: relative; z-index: 1; }
+    blockquote p {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 4.6rem);
+      line-height: 1.02;
+      letter-spacing: -.065em;
+      font-weight: 500;
+    }
+    blockquote p::before { content: "“"; color: var(--lime); }
+    .quote-caption { margin: 28px 0 0; color: var(--muted); font: 400 12px/1.5 "DM Mono", monospace; position: relative; z-index: 1; }
+
+    .takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .takeaway {
+      min-height: 310px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .takeaway:nth-child(2) { background: var(--lime); }
+    .takeaway:nth-child(3) { background: #dbe4d4; }
+    .number { font: 500 12px/1 "DM Mono", monospace; letter-spacing: .1em; }
+    .takeaway h3 { max-width: 300px; margin: 70px 0 14px; font-size: clamp(1.8rem, 3vw, 3rem); line-height: .98; letter-spacing: -.06em; }
+    .takeaway p { max-width: 300px; margin: 0; font-size: 15px; line-height: 1.55; color: rgba(10,13,11,.72); }
+
+    .translation { display: grid; grid-template-columns: .86fr 1.14fr; gap: 64px; align-items: center; }
+    .translation-card {
+      min-height: 380px;
+      padding: 34px;
+      display: flex;
+      align-items: flex-end;
+      border-radius: var(--radius);
+      background: #000;
+      position: relative;
+      overflow: hidden;
+    }
+    .translation-card::before {
+      content: "";
+      position: absolute;
+      inset: 10%;
+      background: radial-gradient(circle at 50% 50%, rgba(197,255,22,.26), transparent 47%);
+    }
+    .translation-card img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; opacity: .98; }
+    .translation-card span { position: relative; z-index: 1; color: var(--lime); font: 500 12px/1.4 "DM Mono", monospace; }
+    .translation-copy h3 { max-width: 660px; margin: 18px 0 22px; font-size: clamp(2.4rem, 5vw, 5.5rem); line-height: .95; letter-spacing: -.08em; }
+    .translation-copy p { max-width: 620px; margin: 0 0 18px; color: #c5cdc1; font-size: 1.05rem; line-height: 1.7; }
+    .translation-copy p strong { color: var(--lime-soft); font-weight: 500; }
+
+    .transcript { background: var(--paper); color: var(--ink); border-radius: var(--radius); overflow: hidden; }
+    .transcript-head { padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line-dark); }
+    .transcript-head h3 { margin: 0; font-size: 1.3rem; letter-spacing: -.03em; }
+    .transcript-head span { color: #657061; font: 400 11px/1.4 "DM Mono", monospace; }
+    .transcript-row { display: grid; grid-template-columns: 88px 1fr; gap: 24px; padding: 28px 32px; border-bottom: 1px solid var(--line-dark); }
+    .transcript-row:last-child { border-bottom: 0; }
+    .time { color: #6d776b; font: 500 12px/1.4 "DM Mono", monospace; padding-top: 4px; }
+    .speaker { margin: 0 0 7px; color: #71806e; font: 500 11px/1.2 "DM Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+    .transcript-row p { margin: 0; max-width: 840px; font-size: 1.04rem; line-height: 1.62; }
+    .unclear { color: #54604f; font-style: italic; }
+
+    .links-section { background: var(--lime); color: var(--ink); border-top: 0; }
+    .links-section .eyebrow { color: var(--ink); }
+    .links-section .section-intro { color: rgba(10,13,11,.72); }
+    .links-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .link-card {
+      min-height: 140px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(10,13,11,.22);
+      border-radius: 16px;
+      color: var(--ink);
+      text-decoration: none;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .link-card:hover { background: rgba(255,255,255,.42); transform: translateY(-3px); }
+    .link-card strong { font-size: 1.15rem; letter-spacing: -.03em; }
+    .link-card span { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 400 10px/1.3 "DM Mono", monospace; word-break: break-word; }
+    .arrow { font-size: 18px; font-family: sans-serif; }
+
+    .closing { padding: 100px 0 72px; }
+    .closing-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 42px;
+      align-items: end;
+      padding: clamp(30px, 6vw, 72px);
+      border-radius: var(--radius);
+      background: var(--ink-3);
+      border: 1px solid var(--line);
+    }
+    .closing h2 { max-width: 760px; margin: 18px 0 0; font-size: clamp(2.8rem, 6vw, 6.6rem); line-height: .92; letter-spacing: -.085em; }
+    .closing-logo { width: 170px; height: 170px; border-radius: 22px; object-fit: cover; background: #000; }
+    footer { padding: 24px 0 42px; color: #738073; font: 400 11px/1.6 "DM Mono", monospace; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); padding-top: 22px; }
+    .footer-inner a { color: var(--muted); text-decoration: none; }
+    .footer-inner a:hover { color: var(--paper); }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .75s ease, transform .75s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .reveal { opacity: 1; transform: none; } }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hero-grid, .section-heading, .translation { grid-template-columns: 1fr; }
+      .hero { padding-top: 62px; }
+      .hero-art { min-height: 420px; }
+      .hero-art::before { width: min(78vw, 450px); }
+      .dragon-frame { width: min(78vw, 430px); }
+      .takeaways { grid-template-columns: 1fr; }
+      .takeaway { min-height: 240px; }
+      .takeaway h3 { margin-top: 46px; }
+      .links-grid { grid-template-columns: repeat(2, 1fr); }
+      .closing-panel { grid-template-columns: 1fr; }
+      .closing-logo { width: 120px; height: 120px; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: min(calc(100% - 32px), var(--max)); }
+      .nav-inner { height: 68px; }
+      .brand-word { display: none; }
+      .nav-cta { min-height: 36px; padding: 0 13px; font-size: 12px; }
+      .hero h1 { font-size: clamp(3.5rem, 18vw, 5rem); }
+      .hero-art { min-height: 330px; }
+      .hero-art::before { width: 82vw; }
+      .dragon-frame { width: 82vw; box-shadow: 12px 12px 0 rgba(197,255,22,.26); }
+      .section { padding: 76px 0; }
+      .section-heading { margin-bottom: 32px; }
+      .quote-panel { padding: 26px 22px; }
+      .transcript-head, .transcript-row { padding-left: 20px; padding-right: 20px; }
+      .transcript-row { grid-template-columns: 1fr; gap: 8px; }
+      .links-grid { grid-template-columns: 1fr; }
+      .link-card { min-height: 112px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+<style>
+.ha-img-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:#f4f4f5;border:1px dashed #d4d4d8;border-radius:8px;color:#71717a;font-size:12px;font-family:system-ui,sans-serif;min-height:80px;padding:16px;box-sizing:border-box;animation:ha-img-pulse 1.5s ease-in-out infinite}
+.ha-img-placeholder.ha-failed{animation:none;opacity:.7}
+@keyframes ha-img-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media(prefers-color-scheme:dark){.ha-img-placeholder{background:#27272a;border-color:#3f3f46;color:#a1a1aa}}
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="shell nav-inner">
+      <a class="brand" href="#top" aria-label="Raiku explainer home">
+        <img class="brand-mark" src="logo.png" alt="Raiku logo" />
+        <span class="brand-word">RAIKU / EXPLAINER</span>
+      </a>
+      <nav class="nav-links" aria-label="Page navigation">
+        <a href="#why">The why</a>
+        <a href="#takeaways">Takeaways</a>
+        <a href="#transcript">Transcript</a>
+        <a href="#links">Official links</a>
+      </nav>
+      <a class="nav-cta" href="https://raiku.com/" target="_blank" rel="noopener noreferrer">Visit Raiku <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="reveal">
+          <div class="eyebrow">Raiku / Institutional adoption / 01</div>
+          <h1>The real barrier isn’t regulation.<br /><em>It’s the why.</em></h1>
+          <p class="hero-deck">Before institutions move serious capital on-chain, they need an answer they can underwrite: why should this be better than the financial rails they already use?</p>
+          <div class="hero-actions">
+            <a class="button" href="#takeaways">Read the thesis <span aria-hidden="true">↓</span></a>
+            <a class="button button-ghost" href="https://docs.raiku.com/" target="_blank" rel="noopener noreferrer">Open the docs <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="hero-note">A short explainer based on the Raiku clip transcript shared in this thread.</p>
+        </div>
+        <div class="hero-art reveal" aria-label="Raiku mascot illustration">
+          <div class="dragon-frame">
+            <img src="naga.png" />
+            <div class="dragon-label">On-chain, explained</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="shell">
+        <div class="section-heading reveal">
+          <div class="eyebrow">01 / The question</div>
+          <p class="section-intro">Institutional adoption does not begin with a protocol diagram. It begins with a decision-maker asking whether on-chain capital creates a clear, defensible advantage over the instruments already on the desk.</p>
+        </div>
+        <div class="quote-panel reveal">
+          <blockquote>
+            <p>Why would I put my money on-chain rather than in the instruments which I already have access to?</p>
+            <p class="quote-caption">— The question institutions ask before they move capital</p>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="takeaways">
+      <div class="shell">
+        <div class="section-heading reveal">
+          <div class="eyebrow">02 / The answer</div>
+          <h2>Make the benefits concrete.</h2>
+        </div>
+        <div class="takeaways">
+          <article class="takeaway reveal">
+            <div class="number">01 / PROVENANCE</div>
+            <div>
+              <h3>Complete data provenance</h3>
+              <p>On-chain activity can create a more complete, traceable record for the data that informs a credit or trading decision.</p>
+            </div>
+          </article>
+          <article class="takeaway reveal">
+            <div class="number">02 / RISK</div>
+            <div>
+              <h3>Richer risk models</h3>
+              <p>More observable inputs can help teams cover more risk factors in their models than they could before.</p>
+            </div>
+          </article>
+          <article class="takeaway reveal">
+            <div class="number">03 / STRESS</div>
+            <div>
+              <h3>Protection when markets break</h3>
+              <p>When conditions deteriorate, better visibility and control can help protect LPs, bank depositors, and other customers.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell translation">
+        <div class="translation-card reveal">
+          <img src="logo.png" alt="Neon lime Raiku logo on black" />
+          <span>Translate the technology into the language of finance.</span>
+        </div>
+        <div class="translation-copy reveal">
+          <div class="eyebrow">03 / The translation problem</div>
+          <h3>“Magic internet money” needs an executive-grade explanation.</h3>
+          <p>The technology may be novel, but the benefits have to be familiar. A finance executive with decades in credit markets needs to hear a case built around <strong>risk, transparency, execution, and capital protection</strong>.</p>
+          <p>That is the shift from crypto-native language to institutional language: not “why is this interesting?” but “what does this let me know, model, and protect that I could not before?”</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="transcript">
+      <div class="shell">
+        <div class="section-heading reveal">
+          <div class="eyebrow">04 / Source transcript</div>
+          <p class="section-intro">Selected transcript, lightly edited for readability. The core argument remains unchanged: institutional adoption starts with a clear answer to “why on-chain?”</p>
+        </div>
+        <article class="transcript reveal" aria-label="Selected Raiku video transcript">
+          <div class="transcript-head">
+            <h3>The “why” behind on-chain capital</h3>
+            <span>ENGLISH / TIMESTAMPED</span>
+          </div>
+          <div class="transcript-row">
+            <div class="time">00:00</div>
+            <div>
+              <div class="speaker">Speaker 1</div>
+              <p>What would you say is, like, the number one thing that is holding institutions back from using DeFi—using Solana as their primary trading venue, rather than the centralized rails that they’re used to?</p>
+            </div>
+          </div>
+          <div class="transcript-row">
+            <div class="time">00:13</div>
+            <div>
+              <div class="speaker">Speaker 2</div>
+              <p>Oh, that’s a good question. And it’s really simple: they ask, “Why?” Why would I put my money on-chain rather than in the instruments which I already have access to? That’s it.</p>
+            </div>
+          </div>
+          <div class="transcript-row">
+            <div class="time">00:22</div>
+            <div>
+              <div class="speaker">Speaker 2</div>
+              <p>And now, why would someone like BNP put a billion dollars in credit markets on-chain versus traditional credit markets?</p>
+            </div>
+          </div>
+          <div class="transcript-row">
+            <div class="time">00:35</div>
+            <div>
+              <div class="speaker">Speaker 2</div>
+              <p>Well, it’s because you’re able to, first, have complete data provenance. You can ensure that you can basically cover many more risk factors in your model than you previously could if you used Raiku. <span class="unclear">[The brand reference is slightly unclear in the audio.]</span></p>
+            </div>
+          </div>
+          <div class="transcript-row">
+            <div class="time">00:48</div>
+            <div>
+              <div class="speaker">Speaker 2</div>
+              <p>You can also ensure that you can be prepared for the worst-case scenario when the market is breaking apart. That means you can pull your money out of a credit market and basically protect the customers that you have—the LPs, the bank depositors, whatever.</p>
+            </div>
+          </div>
+          <div class="transcript-row">
+            <div class="time">01:06</div>
+            <div>
+              <div class="speaker">Speaker 2</div>
+              <p>It starts with the “why.” And what I’ve learned is that people just don’t know what the benefits of on-chain—of, you know, “magic internet money”—really come with. I’m talking about what the underlying technology really provides in terms of concrete benefits: something that an executive in finance who’s worked in credit markets for 30 years can understand.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section links-section" id="links">
+      <div class="shell">
+        <div class="section-heading reveal">
+          <div class="eyebrow">05 / Official links</div>
+          <h2>Go deeper with Raiku.</h2>
+        </div>
+        <div class="links-grid">
+          <a class="link-card reveal" href="https://raiku.com/" target="_blank" rel="noopener noreferrer"><strong>Website</strong><span>raiku.com <b class="arrow" aria-hidden="true">↗</b></span></a>
+          <a class="link-card reveal" href="https://stake.raiku.com/?ref=links" target="_blank" rel="noopener noreferrer"><strong>Stake rkuSOL</strong><span>stake.raiku.com <b class="arrow" aria-hidden="true">↗</b></span></a>
+          <a class="link-card reveal" href="https://docs.raiku.com/" target="_blank" rel="noopener noreferrer"><strong>Docs</strong><span>docs.raiku.com <b class="arrow" aria-hidden="true">↗</b></span></a>
+          <a class="link-card reveal" href="https://x.com/raikucom" target="_blank" rel="noopener noreferrer"><strong>Twitter / X</strong><span>@raikucom <b class="arrow" aria-hidden="true">↗</b></span></a>
+          <a class="link-card reveal" href="https://raiku.com/brand-assets" target="_blank" rel="noopener noreferrer"><strong>Brand assets</strong><span>raiku.com/brand-assets <b class="arrow" aria-hidden="true">↗</b></span></a>
+          <a class="link-card reveal" href="https://jobs.ashbyhq.com/raiku" target="_blank" rel="noopener noreferrer"><strong>Careers</strong><span>jobs.ashbyhq.com/raiku <b class="arrow" aria-hidden="true">↗</b></span></a>
+          <a class="link-card reveal" href="https://www.linkedin.com/company/raikucom/" target="_blank" rel="noopener noreferrer"><strong>LinkedIn</strong><span>Raiku on LinkedIn <b class="arrow" aria-hidden="true">↗</b></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="shell">
+        <div class="closing-panel reveal">
+          <div>
+            <div class="eyebrow">The takeaway</div>
+            <h2>Start with the why.<br /><span style="color: var(--lime);">Then prove it.</span></h2>
+          </div>
+          <img class="closing-logo" src="logo.png" alt="Raiku neon lime logo" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span>Explainer based on the Raiku transcript shared in this thread.</span>
+      <a href="https://raiku.com/" target="_blank" rel="noopener noreferrer">Visit the official Raiku website ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    const items = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach((item) => observer.observe(item));
+  </script>
+<script>
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && window.parent !== window) {
+    window.parent.postMessage({ type: 'close-fullscreen' }, '*');
+  }
+});
+</script>
+<!-- broken-img-handler -->
+<script>
+(function(){
+  if(window.__brokenImgHandler)return;
+  window.__brokenImgHandler=true;
+  var MAX=5,DELAYS=[2000,4000,8000,16000,32000];
+  document.addEventListener('error',function(e){
+    var img=e.target;
+    if(!img||img.tagName!=='IMG')return;
+    var liveSrc=img.getAttribute('src');
+    var src=img.dataset.haOriginalSrc||liveSrc;
+    if(!src)return;
+    if(img.dataset.haOriginalSrc&&liveSrc&&liveSrc!==img.dataset.haOriginalSrc&&liveSrc.indexOf('_r=')<0){src=liveSrc;img.dataset.haOriginalSrc=src;img.dataset.haRetryCount='0'}
+    else if(!img.dataset.haOriginalSrc){img.dataset.haOriginalSrc=src}
+    var attempt=parseInt(img.dataset.haRetryCount||'0',10);
+    if(img.dataset.haPhId){var old=document.getElementById(img.dataset.haPhId);if(old)old.remove()}
+    var ph=document.createElement('div');
+    ph.className='ha-img-placeholder'+(attempt>=MAX?' ha-failed':'');
+    ph.id='ha-ph-'+Math.random().toString(36).slice(2,9);
+    var w=img.getAttribute('width');var h=img.getAttribute('height');
+    if(w)ph.style.width=w+(isNaN(Number(w))?'':'px');
+    else if(img.style.width)ph.style.width=img.style.width;
+    else if(img.width>1)ph.style.width=img.width+'px';
+    if(h)ph.style.height=h+(isNaN(Number(h))?'':'px');
+    else if(img.style.height)ph.style.height=img.style.height;
+    else if(img.height>1)ph.style.height=img.height+'px';
+    ph.textContent=attempt>=MAX?'Image unavailable':'Loading image\u2026';
+    img.dataset.haPhId=ph.id;
+    if(img.dataset.haOrigDisplay==null)img.dataset.haOrigDisplay=img.style.display||'';
+    img.style.display='none';
+    img.insertAdjacentElement('afterend',ph);
+    if(attempt<MAX){
+      img.dataset.haRetryCount=String(attempt+1);
+      setTimeout(function(){
+        if(!img.isConnected)return;
+        if(img.dataset.haOriginalSrc!==src)return;
+        if(img.complete&&img.naturalWidth>0)return;
+        var curSrc=img.getAttribute('src');
+        if(curSrc&&curSrc.indexOf(src)!==0)return;
+        var fresh=src+(src.indexOf('?')>=0?'&':'?')+'_r='+(attempt+1)+'_'+Date.now();
+        img.src=fresh;
+      },DELAYS[attempt]);
+    }
+  },true);
+  document.addEventListener('load',function(e){
+    var img=e.target;
+    if(!img||img.tagName!=='IMG')return;
+    if(img.dataset.haPhId){
+      var ph=document.getElementById(img.dataset.haPhId);
+      if(ph)ph.remove();
+      delete img.dataset.haPhId;
+      img.style.display=img.dataset.haOrigDisplay||'';
+      delete img.dataset.haOrigDisplay;
+      delete img.dataset.haOriginalSrc;
+      delete img.dataset.haRetryCount;
+    }
+  },true);
+})();
+</script>
+</body>
+</html>
